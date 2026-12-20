@@ -1,0 +1,50 @@
+OsuMania - opening the project in Eclipse with NO internet
+==========================================================
+
+The project is a plain Eclipse Java project. It does not use Gradle or Buildship when you open it, and it
+reads every library from the libs\ folder inside the project (relative paths, so it works on any computer).
+
+Needs on the offline computer: Eclipse (the normal "Eclipse IDE for Java Developers" is enough) and Java 17
+or newer set up in Eclipse (Window > Preferences > Java > Installed JREs).
+
+A) Once, on a computer WITH internet
+------------------------------------
+1. Open the project there (File > Import > Gradle > Existing Gradle Project), or just use a command prompt.
+2. Run the Gradle task  exportLibs   (Eclipse: Window > Show View > Other > Gradle > Gradle Tasks >
+   osumania > exportLibs  -  or in a command prompt in the project folder:  gradlew exportLibs ).
+   It fills the libs\ folder with every jar (66 files) and rewrites .classpath to point at them.
+   (ffmpeg for background video is included for the computer running the task. For another system:
+    gradlew exportLibs -PffmpegPlatforms=windows-x86_64   - or linux-x86_64, macosx-x86_64, macosx-arm64.)
+3. Check that libs\ now exists next to src\ and assets\.
+
+B) Move it
+----------
+Copy the WHOLE project folder, with libs\ inside, to the offline computer (USB stick). Do not leave libs\ out:
+it is the thing that makes the project work without internet.
+
+C) On the offline computer
+--------------------------
+1. File > Import > General > Existing Projects into Workspace > Select root directory = the project folder
+   > Finish.  (Do NOT use "Existing Gradle Project" there: that is the one that needs internet.)
+2. Right-click com.osumania.core.Main (in src/main/java) > Run As > Java Application.
+   The working directory is the project folder, so songs\ is found.
+3. Unit tests (optional): right-click src/test/java > Run As > JUnit Test. Eclipse brings JUnit 5 itself.
+
+If Eclipse shows red errors after importing
+-------------------------------------------
+- "Unbound classpath entry" / missing libs\xxx.jar: libs\ was not copied, or step A.2 was not run.
+- "Java compiler level 17 ... not available": install Java 17 or newer and pick it under
+  Window > Preferences > Java > Installed JREs, then Project > Clean.
+
+Something is broken? Full clean and reinstall
+---------------------------------------------
+On the computer with internet (or with Gradle's cache), in the project folder:
+    gradlew reinstall
+It deletes build\, bin\, libs\, the unpacked ffmpeg / LibGDX / LWJGL natives and leftover temp files, then runs
+exportLibs again (fresh libs\ and .classpath). Songs, scores, replays and settings are never touched.
+If a library cannot be found it stops before deleting anything. Afterwards, in Eclipse: F5 on the project,
+then Project > Clean. (gradlew cleanAll does only the deleting part.)
+
+Just playing, no Eclipse needed
+-------------------------------
+Run the Gradle task  makeDist  (on the computer with internet) and copy build\dist\OsuMania. See README.md.

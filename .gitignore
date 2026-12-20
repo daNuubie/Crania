@@ -1,0 +1,11 @@
+.gradle/
+build/
+bin/
+libs/
+*.class
+# local play data
+scores/
+replays/
+dist/
+songs/
+out/

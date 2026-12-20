@@ -1,0 +1,179 @@
+plugins {
+    id 'java'
+    id 'application'
+    id 'eclipse'
+}
+
+version = '1.0.21.0'
+
+repositories {
+    mavenCentral()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 17   // the game needs Java 17 or newer
+}
+
+ext {
+    gdxVersion = '1.12.1'
+    javacppVersion = '1.5.10'
+    ffmpegVersion = '6.1.1-1.5.10'
+
+    // Which operating systems get a bundled ffmpeg (about 25 MB each). Default: the computer running Gradle.
+    // Building for another system or several: gradle makeDist -PffmpegPlatforms=windows-x86_64,linux-x86_64
+    def osName = System.getProperty('os.name').toLowerCase()
+    def arch = System.getProperty('os.arch').toLowerCase()
+    def isArm = arch.contains('aarch64') || arch.contains('arm64')
+    def hostPlatform = osName.contains('win') ? 'windows-x86_64'
+            : osName.contains('mac') ? (isArm ? 'macosx-arm64' : 'macosx-x86_64')
+            : (isArm ? 'linux-arm64' : 'linux-x86_64')
+    ffmpegPlatforms = (project.findProperty('ffmpegPlatforms') ?: hostPlatform).toString().split(',').collect { it.trim() }
+}
+
+dependencies {
+    implementation "com.badlogicgames.gdx:gdx:$gdxVersion"
+    implementation "com.badlogicgames.gdx:gdx-backend-lwjgl3:$gdxVersion"
+    implementation "com.badlogicgames.gdx:gdx-platform:$gdxVersion:natives-desktop"
+    // Crisp TrueType fonts
+    implementation "com.badlogicgames.gdx:gdx-freetype:$gdxVersion"
+    implementation "com.badlogicgames.gdx:gdx-freetype-platform:$gdxVersion:natives-desktop"
+    // Decode mp3 / ogg so the editor can draw waveforms (wav works without these)
+    implementation "com.googlecode.soundlibs:mp3spi:1.9.5.4"
+    implementation "com.googlecode.soundlibs:vorbisspi:1.0.3.3"
+
+    // ffmpeg for background videos, so nobody has to install it. VideoDecoder finds it by itself.
+    implementation "org.bytedeco:javacpp:$javacppVersion"
+    implementation "org.bytedeco:ffmpeg:$ffmpegVersion"
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.10.2'
+    ffmpegPlatforms.each { p ->
+        runtimeOnly "org.bytedeco:javacpp:$javacppVersion:$p"
+        runtimeOnly "org.bytedeco:ffmpeg:$ffmpegVersion:$p"
+    }
+}
+
+// Files in /assets are found by Gdx.files.internal(...), both in Eclipse and `gradle run`
+sourceSets {
+    main {
+        resources.srcDirs = ['assets']
+    }
+}
+
+test {
+    useJUnitPlatform()
+}
+
+// Short garbage-collection pauses keep the game from stuttering in the middle of a song.
+def gameJvmArgs = ['-Xms256m', '-XX:+UseG1GC', '-XX:MaxGCPauseMillis=5']
+
+application {
+    mainClass = 'com.osumania.core.Main'
+    applicationDefaultJvmArgs = gameJvmArgs
+}
+
+// ---------------------------------------------------------------------------
+// Offline copy: run the "makeDist" task ONCE on a computer that has internet.
+// It creates  build/dist/OsuMania/  with the game and every library inside.
+// Copy that folder to the offline computer (USB stick). No Gradle or Eclipse needed there.
+// ---------------------------------------------------------------------------
+tasks.register('makeDist', Copy) {
+    group = 'distribution'
+    description = 'Builds a self-contained OsuMania folder that runs without internet'
+    dependsOn tasks.named('jar')
+    into layout.buildDirectory.dir('dist/OsuMania')
+    from(tasks.named('jar')) { into 'lib' }
+    from(configurations.runtimeClasspath) { into 'lib' }
+    from('ffmpeg') { into 'ffmpeg' }   // optional: put ffmpeg(.exe) in an ffmpeg/ folder to ship video support
+    doLast {
+        new File(destinationDir, 'songs').mkdirs()
+        // launchers, written here so no extra folder has to be kept next to the project
+        new File(destinationDir, 'OsuMania.bat').text = [
+                '@echo off',
+                'cd /d "%~dp0"',
+                'if exist "runtime\\bin\\javaw.exe" (',
+                '  start "" "runtime\\bin\\javaw.exe" ' + gameJvmArgs.join(' ') + ' -cp "lib\\*" com.osumania.core.Main',
+                ') else (',
+                '  start "" javaw ' + gameJvmArgs.join(' ') + ' -cp "lib\\*" com.osumania.core.Main',
+                ')'].join('\r\n') + '\r\n'
+        new File(destinationDir, 'OsuMania.sh').text =
+                '#!/bin/sh\ncd "$(dirname "$0")"\nexec java ' + gameJvmArgs.join(' ') + ' -cp "lib/*" com.osumania.core.Main\n'
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Offline use
+// Run the Gradle task "exportLibs" once on a computer WITH internet (in Eclipse: Gradle Tasks view >
+// osumania > exportLibs, or `gradlew exportLibs`). It copies every jar the game needs into libs/ and
+// rewrites .classpath so Eclipse reads them from there (relative paths, no Gradle, no internet).
+// Then copy the whole project folder, libs/ included, to the other computer and import it with
+// File > Import > General > Existing Projects into Workspace. See OFFLINE-LIBS.txt.
+// ---------------------------------------------------------------------------------------------
+tasks.register('exportLibs', Copy) {
+    group = 'osumania'
+    description = 'Copies all libraries into libs/ and rewrites .classpath so the project opens in Eclipse with no internet'
+    from configurations.runtimeClasspath
+    into 'libs'
+    doLast {
+        def jars = fileTree(dir: 'libs', include: '*.jar').files.sort { it.name }
+        def sb = new StringBuilder()
+        sb << '<?xml version="1.0" encoding="UTF-8"?>\n<classpath>\n'
+        sb << '\t<classpathentry kind="src" output="bin/main" path="src/main/java"/>\n'
+        sb << '\t<classpathentry kind="src" output="bin/main" path="assets"/>\n'
+        sb << '\t<classpathentry kind="src" output="bin/test" path="src/test/java">\n'
+        sb << '\t\t<attributes>\n\t\t\t<attribute name="test" value="true"/>\n\t\t</attributes>\n\t</classpathentry>\n'
+        sb << '\t<classpathentry kind="con" path="org.eclipse.jdt.launching.JRE_CONTAINER"/>\n'
+        sb << '\t<classpathentry kind="con" path="org.eclipse.jdt.junit.JUNIT_CONTAINER/5"/>\n'
+        jars.each { sb << '\t<classpathentry kind="lib" path="libs/' << it.name << '"/>\n' }
+        sb << '\t<classpathentry kind="output" path="bin/default"/>\n</classpath>\n'
+        file('.classpath').text = sb.toString()
+        println "Copied ${jars.size()} libraries into ${file('libs')} and rewrote .classpath"
+        println "Now copy the whole project folder (libs included) to the other computer."
+    }
+}
+
+// ---------------------------------------------------------------------------------------------
+// Full clean + reinstall
+//   gradlew reinstall   deletes everything that can be rebuilt, then fetches every library again
+//                       (exportLibs) and rewrites .classpath. Use it when the project is in a strange state.
+//   gradlew cleanAll    only the deleting part. It removes libs/, so run reinstall or exportLibs afterwards.
+// Deleted: build/, bin/, out/, libs/, the unpacked ffmpeg (~/.javacpp/cache), the unpacked LibGDX / LWJGL
+// natives and leftover osumania-*.wav files in the temp folder.
+// NEVER touched: src/, assets/, songs/, scores/, replays/ and your settings.
+// If a library cannot be found (no internet and not in Gradle's cache) the task stops BEFORE deleting anything.
+// ---------------------------------------------------------------------------------------------
+tasks.register('cleanAll') {
+    group = 'osumania'
+    description = 'Deletes build/, bin/, libs/ and the unpacked native caches (never songs, scores, replays or settings)'
+    doFirst {
+        def found = configurations.runtimeClasspath.files   // throws now if a library is missing: nothing deleted yet
+        println "All ${found.size()} libraries can be found - cleaning."
+    }
+    doLast {
+        def targets = [layout.buildDirectory.get().asFile, file('bin'), file('out'), file('libs'),
+                       new File(System.getProperty('user.home'), '.javacpp/cache')]
+        def tmp = new File(System.getProperty('java.io.tmpdir'))
+        (tmp.listFiles() ?: new File[0]).each { f ->
+            if (f.name.startsWith('osumania-') || f.name.startsWith('libgdx') || f.name.startsWith('lwjgl')) targets << f
+        }
+        int removed = 0
+        targets.each { t ->
+            if (t.exists()) {
+                boolean ok = t.isDirectory() ? t.deleteDir() : t.delete()   // a file in use (game still running) is skipped
+                if (ok) { removed++ } else { println "Could not delete (in use?): ${t}" }
+            }
+        }
+        println "Removed ${removed} item(s). Songs, scores, replays and settings were not touched."
+    }
+}
+
+tasks.register('reinstall') {
+    group = 'osumania'
+    description = 'Full clean (cleanAll), then fetches every library again (exportLibs) and rewrites .classpath'
+    dependsOn 'cleanAll', 'exportLibs'
+    doLast {
+        println "Done. In Eclipse: select the project, press F5 (Refresh), then Project > Clean... > Clean all."
+    }
+}
+
+tasks.named('exportLibs') { mustRunAfter 'cleanAll' }
