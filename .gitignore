@@ -1,0 +1,17 @@
+.gradle/
+build/
+bin/
+libs/
+*.class
+# local play data
+scores/
+replays/
+dist/
+songs/
+out/
+
+# personal voice recordings
+voice/*.wav
+voice/*.ogg
+voice/*.mp3
+*.userlibraries

@@ -1,0 +1,39 @@
+HOW TO MAKE Crania.exe
+======================
+
+1. Use this from your project folder, the one that has src, assets and libs.
+   These files are already there:
+       OsuMania\make-exe.bat
+       OsuMania\packaging\crania.ico
+
+2. You need a JDK (not only a JRE), version 17 or newer. Eclipse alone is not enough.
+   Easiest: install Eclipse Temurin 21 JDK from https://adoptium.net
+
+3. The exe is stamped automatically:
+     Vendor / publisher : daNuubie Workz
+     Creator            : daNuubie (in the file description)
+     Version            : read from the newest "## v..." line in assets\changelog.txt
+   (shown in the exe's Properties > Details). To change the names, edit the VENDOR and
+   CREATOR lines at the top of make-exe.bat.
+   Then double-click make-exe.bat. It takes about 1 to 2 minutes and needs no internet.
+
+   By default the exe is built WITHOUT your songs, scores, replays and settings, so dist\Crania.zip is safe to
+   send to friends. To build a copy that has your own data (songs, scores, replays, voice folder and your current game
+   settings), run   make-exe.bat withdata   . Do not share that copy.
+
+4. Your game is in   dist\Crania\Crania.exe
+   dist\Crania.zip is the same folder zipped, to send to friends.
+
+NOTES
+-----
+* Crania.exe has its own Java inside, so other PCs need nothing installed.
+* Always keep the whole Crania folder together. Do not copy only the .exe.
+* Songs go in  Crania\songs  (or drag .osz files onto the game window).
+  Put the folder somewhere you can write to (Desktop, Documents), not Program Files.
+* If you make a desktop shortcut, use right-click the exe > Send to > Desktop.
+* If the game does not start, run   make-exe.bat debug   : the new exe opens a
+  console window with the error message.
+* Windows SmartScreen may still say "unknown publisher" the first time: the name above is only
+  written into the file details, and only a paid code-signing certificate removes the warning. Click More info > Run anyway.
+* After you change the code, just run make-exe.bat again.
+* dist\Crania.zip contains your songs, scores and replays too. Build with  make-exe.bat nodata  for a clean copy.

@@ -1,0 +1,372 @@
+# OsuMania update log
+# Newest version first. Format:
+#   ## version | date | short title
+#   - Tag: what changed        (tags: New, Improved, Fixed, Changed, Removed, Note)
+# A line that starts with "-" and has no tag is shown as a plain note.
+
+## v1.0.21.0 | 2026-12-20 | Public release
+- Changed: Version number is now 1.0.21.0, the first public release. The game itself plays the same as v0.21.0.
+- Improved: Source cleanup. Short comments that only repeated the code were removed; comments that explain why something is done were kept.
+- Changed: make-exe.bat now builds WITHOUT your songs, scores, replays and settings by default, so a zip made for friends never carries your personal data. Use make-exe.bat withdata for a copy with your own data.
+- Fixed: make-exe.bat now says so when the zip file could not be made, instead of printing Done.
+- Removed: The duplicate Crania-exe-kit.zip, the compiled bin/ folder and local scores and replays are no longer part of the download.
+
+## v0.21.0 | 2026-12-19 | NEW badge for imported maps
+- New: Songs you import get a pink NEW badge on their card in Song Select, so you can find them at once. The badge goes away when you select the song or play it.
+- New: Press F4 in Song Select to jump to the next new song. A message tells you how many new maps there are when the list opens.
+- Note: The songs you already have when you first start this version are not marked as new. The list of seen songs is saved in scores/seen-maps.txt.
+- Fixed: Errors from background loading (waveforms, menu music, voice lines, video) are now written to the log instead of being swallowed silently.
+
+## v0.20.0 | 2026-12-18 | Smarter osu! map conversion
+- New: Converted maps are built from playable patterns instead of "the lane under the circle". A fast stream sweeping across the screen becomes a staircase that walks back at the edge, a stream on one spot becomes a trill and then a roll, and a big leap on screen switches hands.
+- New: Anti-jack rule. The same lane is not used again within a third of a beat (100 to 220 ms), so fast streams no longer turn into jacks or vibro. Notes are also spread so one hand is not left doing everything.
+- New: Accent chords. Finish and clap hitsounds, the first beat of a bar, new combos and big leaps on screen make 2-note jumps, 3-note hands and 4-note quads. One hand never stretches over more than 3 lanes, dense streams get no chords, and at most 30% of the moments become chords.
+- New: Holds scale with the BPM: a slider or spinner is a hold only if it lasts at least a quarter beat (never under 100 ms or needing over 300 ms). A held lane takes no new notes until it is released plus a short gap, and at most half of the lanes (and not a whole hand) are held at once.
+- New: Taiko maps (Don and Kat) and osu!catch maps are converted too. Don sits in the middle lanes and Kat on the outside, big notes are two-handed hits, and a fruit run on one spot rotates over neighbouring lanes. Drumrolls and juice streams become holds.
+- Changed: The conversion is fully repeatable: the same map always gives the same chart, so scores and replays keep matching.
+- Note: Maps converted by an older version are converted again the next time the song list loads, so their notes will differ; scores and replays on the old conversion no longer apply.
+- New: Tests for key choice, cooldown, hands, patterns, chords, holds, taiko and catch.
+
+## v0.19.0 | 2026-12-18 | Song Setup tabs
+- New: Song Setup in the Chart Editor now has tabs, like osu!: General, Difficulty, Audio, Design and Advanced (click one, or press Left / Right).
+- New: Difficulty tab with sliders for HP Drain Rate and Overall Difficulty (hold Shift for 0.1 steps) and a Key Count slider (1K to 9K). Lowering the key count is refused while a note is in a column that would go away. Approach Rate is shown greyed out because mania does not use it.
+- New: Audio tab with the default sample set (Normal, Soft, Drum), a sample volume slider and an Apply button that writes both to every timing point.
+- New: Design tab (countdown, countdown offset, widescreen support, epilepsy warning, preferred skin) and Advanced tab (Special style N+1). These are saved in the .osu for osu!; this game does not use them yet.
+- Changed: HP and OD moved from steppers to sliders; the Background image, video and video offset settings are on the General tab.
+
+## v0.18.1 | 2026-12-18 | BPM scrolling is always on
+- Removed: The "BPM and scroll speed" option in Settings > Gameplay. Scrolling always uses "Song changes only": the BPM the song spends the longest at scrolls at your scroll speed, and only BPM changes inside the song count.
+- Removed: The "Scroll velocity" and "Convert osu! maps" options. SV scrolling and osu! standard map conversion are always on.
+- Changed: Old saved values of those options are ignored.
+- Fixed: On Song Select the "Accuracy" and "HP Drain" stat labels no longer run into each other.
+- Improved: The option descriptions in Settings use a smaller, compact text size.
+
+## v0.18.0 | 2026-12-11 | New note styles, song deletion, UI fixes
+- New: Diamond and Ring note styles.
+- New: Hold trail opacity setting under Settings > Interface.
+- New: Delete a song from Song Select (right click or the Delete key). This is permanent.
+- Improved: Bar notes are taller with a bright rim and stripe, and the hit line no longer covers them.
+- Improved: Only the newest version starts open in the Update Log. Click a version to open or close it.
+- Fixed: Hold note end caps no longer look doubled.
+- Fixed: The empty Song Select message no longer overlaps the buttons.
+- Changed: Now Playing shows the track title.
+
+## v0.17.3 | 2026-12-11 | 0.25x scroll speed, clearer BPM options
+- Changed: Scroll speed now goes from 0.25x to 7.00x (1.00x is still the normal speed), in steps of 0.05x in Settings and 0.1x with F3 / F4. Saved speeds keep the same on-screen speed.
+- Changed: The BPM options are renamed: Off, Song changes only (was Within the song) and Follow BPM (was By BPM).
+- Changed: Follow BPM uses your scroll speed as its base (120 BPM scrolls at your scroll speed), so there is no separate Base BPM setting. Lower your scroll speed for fast songs.
+- Changed: The scroll speed and BPM descriptions in Settings are shorter so they no longer overlap the option list.
+- New: Tests for the scroll speed scale.
+
+## v0.17.2 | 2026-12-11 | By BPM scrolling, typing timing values
+- Fixed: BPM now visibly changes the scroll. "BPM changes scroll speed" has three modes: By BPM (default; 120 BPM = normal speed, 240 BPM = twice as fast), Within the song (relative to the BPM the song spends the longest at) and Off. Before, a chart with one BPM, or a change to the main BPM, changed nothing.
+- New: In the editor's Timing & SV panel, click the time, BPM or scroll velocity value and type it. Time takes 1:23.450, seconds (83.45) or milliseconds (83450). Enter applies, Esc cancels, clicking elsewhere applies.
+- Changed: The time in the timing panel shows minutes:seconds.milliseconds instead of plain milliseconds. BPM shows up to two decimals.
+- New: Tests for the timing text and the BPM scroll modes.
+
+## v0.17.1 | 2026-12-11 | BPM scroll, 1x to 7x speed, song timer
+- Changed: Scroll speed now runs from 1.0x (normal) to 7.0x (fastest). Old settings are converted to the same on-screen speed.
+- New: "BPM changes scroll speed" (Settings > Gameplay, on by default). A section at a higher BPM scrolls faster, a slower one slower, compared with the song's main BPM. SV points stack on top. Turn it off for constant scroll speed.
+- Fixed: In the Chart Editor a BPM point now changes the timeline: the notes after it are stretched or squeezed with the BPM, and the beat grid follows. It uses the same setting as play.
+- Changed: The progress bar is replaced by a timer: the song name at the top left with the time below it. Settings > Interface > Song info switches between Timer, Progress bar and Off. Practice mode keeps the bar.
+- New: Tests for BPM scrolling and the scroll map's inverse.
+
+## v0.17.0 | 2026-12-10 | Spam sections, smoother input
+- New: Spam sections. In the Chart Editor pick the Spam tool and drag up the stage to mark a stretch where the player mashes any key. In play the band warms up as presses add up, shows a live count, and is judged when it ends (all presses = MARVELOUS, down to MISS with none). Auto and replays work with it.
+- New: Sections save in a [SpamSections] block of the .osu and survive Key Convert.
+- Improved: Key presses are now timed from when the key was really pressed, not from when the frame handled it, so hit timing no longer jitters by up to one frame. Only events less than 50 ms old are trusted, otherwise the old clock is used.
+- Improved: The game starts with a garbage collector tuned for short pauses (Gradle run and the makeDist launchers).
+- New: Tests for spam sections and their judging.
+
+## v0.16.0 | 2026-12-10 | Key Convert picker, 1K to 9K
+- New: Key Convert is now a picker, not a switch. On the Mods screen the Key Convert row opens a screen with one tile per key count (Off, 1K to 9K), each with a small piano. Click a tile, or press 0 to 9. Every chart is then played with that many keys.
+- New: Charts can be converted up as well as down, to any count: lanes spread over the new lanes with taps stepping to the lanes next to them, and a 1K chart spreads from the middle. Going down folds lanes together and thins wide chords, as before.
+- New: Key bindings for 1K, 2K, 3K, 8K and 9K (Settings > Controls). 1K to 3K charts were not playable before because they had no keys.
+- Changed: The score cost is the same x0.9 for any picked key count. The mod shows as KC4, KC7 and so on.
+- Note: Replays made with the old Key Convert switch still play back the old way (5K and up as 4K, 4K as 7K).
+- New: Unit tests for every key count pair and for the mod bits.
+
+## v0.15.1 | 2026-11-25 | Practice panel, tidier Song Select and Mods
+- New: Practice mode has its own panel beside the lanes: speed - / +, loop Start / End / Clear, checkpoint Set here / Go back, Restart and Exit, all clickable. F1 shows or hides the shortcut list (it shows for the first seconds). The long text legend over the lanes is gone.
+- Changed: Practice has its own pause menu (Resume, Restart, Leave practice).
+- Fixed: On Song Select the "Enter to play" hint overlapped the Practice button, "HP Drain" ran under the song list, and the score ran into the grade badge in Records.
+- Fixed: On Mods the score multipliers were cut off ("Scor..."). They now sit in their own column before each switch, and Song speed has its own row.
+
+## v0.15.0 | 2026-11-25 | Half / Double Time, practice mode, hit analysis, star rating
+- New: Half Time / Double Time. Mods > Song speed picks 0.50x to 2.00x in 0.05 steps. The music keeps its pitch (it is time-stretched, not sped up like a record), the hit windows are measured in real milliseconds, and the score multiplier follows the speed (1.5x = x1.12, 0.75x = x0.70). The speed is saved in replays and shown next to the mods on the results screen and in your best scores.
+- New: Practice mode (Song Select > Practice, or F3). Loop a section with [ and ] (\\ clears it), set a checkpoint with F7 and come back to it with F8, jump with , and . (Shift = 1 s steps), change the speed from 0.5x to 2x with F5 / F6. No fail, nothing is saved, and the song starts over when it ends.
+- New: Results > Analysis (or Tab). Unstable rate, mean offset, early and late counts, the earliest and latest hit, and a graph of every hit's timing over the song.
+- Improved: The star rating on Song Select is now a strain model (streams, chords, jacks and long holds), not just notes per second. A steady 8 notes per second still lands near 5.4 stars.
+- Changed: Half / Double Time is no longer listed as missing. Replays at a different playback speed (F5 / F6) still move the pitch above 2x.
+
+## v0.14.17 | 2026-11-24 | Song Select: PLAY button no longer covers the list
+- Fixed: On Song Select the round PLAY button sat on top of the last visible row (for example over "239 notes"). The song list now ends above the button, and the list scrolls to the end as before.
+
+## v0.14.16 | 2026-11-24 | Bigger Song Setup, video background
+- New: Song Setup has Beatmap creator, Source and Tags fields next to Artist, Title and Difficulty name, and a wider dialog to fit them.
+- New: Song Setup can pick a Background video from the song folder (.mp4, .avi, .mkv, .webm, .mov, .flv, .m4v, .wmv) and set its offset in ms. The video plays behind the notes in the game when ffmpeg is available.
+- Fixed: Saving a chart from the editor dropped the original-script title and artist (for example Japanese), the Source and the Tags of an imported .osu. They are now kept.
+- Fixed: Long text in a Song Setup field ran out of the box. The box now shows the end of the text, where you are typing.
+- Note: Typing is still limited to basic Latin letters, because the built-in font has no Japanese glyphs. Names you cannot type are kept as they were.
+- New: Unit tests that save and reload the metadata.
+
+## v0.14.15 | 2026-11-24 | Hold tails, pause screen
+- Fixed: A long note held all the way to its end was judged PERFECT, while letting go a few milliseconds early could earn MARVELOUS. Holding through the end is now MARVELOUS too, so releasing early no longer scores higher.
+- Changed: Replays made before this version are marked as old, because hold ends can score a little differently when they are played back.
+- Fixed: The combo number showed through the pause panel and the resume countdown. It is hidden while paused.
+- Fixed: The hint at the bottom of the pause panel was cut off ("Esc resu..."); it is shorter now.
+- Fixed: scores/scores.tsv is saved with an atomic move, so a crash while saving cannot leave a half-written file.
+
+## v0.14.14 | 2026-11-24 | Scroll velocity in imported charts
+- Fixed: Scroll velocity (green lines) was ignored in some imported charts. Older .osu files whose timing lines have no "uninherited" column (for example "4000,-80") had every scroll point thrown away, so the chart scrolled at a constant speed. They are now read as scroll points.
+- Fixed: A scroll point that sits at the exact same time as a BPM point was wiped when the file listed it first. At the same time the BPM point now always comes first, like in the chart editor, so the scroll point is kept.
+- New: Unit tests that load .osu files and check the scroll speed at several times.
+
+## v0.14.13 | 2026-11-24 | Demo chart removed
+- Removed: The generated "Demo (generated)" chart no longer shows up in Song Select. Only charts from the songs folder are listed. Chart.demo() is still in the code for later.
+
+## v0.14.12 | 2026-11-24 | Skip empty stretches, more hitsound formats
+- New: When the chart has a gap of 6 seconds or more without notes (a long intro or a break), "Press ENTER to skip" appears and Enter jumps to 2 seconds before the next note. Held notes count as busy until they end. Not offered in replays, while paused, or after you fail.
+- Note: Enter is used because Space is a lane key in 5K and 7K. A gap has no notes, so a lane bound to Enter is not affected.
+- Fixed: Hitsounds that are 24-bit, 32-bit, 8-bit or float WAV files (common in osu! beatmaps and skins, for example finish.wav) failed to load with "WAV files must have 16 bits per sample". They are now converted to 16-bit on the fly and play normally.
+
+## v0.14.11 | 2026-11-23 | Song Select no longer stutters with big libraries
+- Fixed: Scrolling the song list no longer freezes. Card pictures were decoded at full size on the render thread (two per frame); they are now decoded and shrunk on a background thread, newest request first, and requests for cards that already scrolled past are dropped. Cards just outside the view start loading early so their pictures are ready when they scroll in.
+- Fixed: Picking a song no longer stalls on the big background image. Backdrops are decoded on a background thread (and shrunk to at most 2048x1152) and fade in when ready; the old one stays until then.
+- Fixed: Opening Song Select (and refreshing after an import) no longer freezes while every chart file is read. The list loads in the background and shows "Loading songs...".
+- Fixed: On Song Select > Details the "NOTE DENSITY" label sat on the Length row and the graph covered the Scroll points and Difficulty rows. The rows are a little tighter and the label and graph now sit below them.
+- Improved: The song list no longer measures text, formats numbers or creates colours for every card on every frame. Fitted titles, key pills and difficulty text are built once; rows far off screen skip their animation.
+
+## v0.14.10 | 2026-11-23 | Removed editor waveform and UI scale
+- Removed: The waveform in the Chart Editor (the picture behind the lanes, the Waveform option and the loading hints). The seek bar length now comes from the chart: at least 10 minutes when a song is loaded, or the chart's end plus 20 seconds when that is longer.
+- Removed: Settings > Graphics > UI scale. Menus are always drawn at full size. An old saved uiScale value is ignored.
+- Note: The menu logo ring still moves with the music, so audio/Waveform.java stays for that.
+
+## v0.14.9 | 2026-11-23 | Results after the song ends, replay rate audio, Settings colors
+- Fixed: A run no longer gets stuck before the results screen when the song ends before the chart's last note plus two seconds. A finished song makes libgdx report position 0, which sent the clock back to the start; the clock now carries on by itself when the song ends. Pausing after the song ended no longer restarts it.
+- Fixed: Replay playback rate (F5 / F6) now changes the music too, up to 4x. The song plays at the same speed as the notes, so its pitch moves with the rate. Above 4x the music is off. The song is prepared in the background as soon as the replay starts, so the music comes in about a second after you change the rate (the label says "loading music" until then). If the song cannot be prepared, a message says the music is off. mp3 songs are decoded with libgdx's own decoder, because the mp3spi library clashes with the JLayer inside libgdx (NoSuchMethodError).
+- Changed: Settings uses the same colors as the main menu: the purple background and panels with a pink selection instead of orange and grey.
+- Fixed: On the pause menu the hint line no longer touches the panel edges or the Quit button. The panel is taller and the hint is shorter.
+- New: Unit tests for the song ending on its own and for the sped-up song copy.
+
+## v0.14.8 | 2026-11-22 | Key Convert mod
+- New: Key Convert mod (Song Select > Mods, left column, short name KC). Charts with 5 or more keys play as 4K, and 4K charts play as 7K. Charts with other key counts are not changed. Score x0.9.
+- Note: Going down to 4K thins out wide chords, because not every note fits. Going up to 7K spreads the notes over all seven lanes and keeps every note. The conversion is the same every time, so replays of a Key Convert run play back the same.
+- Note: Key Convert does not work in editor test play, and the original chart on disk is never changed. Results and the leaderboard use the original chart.
+- New: Unit tests for Key Convert and its bit in the replay mod field.
+
+## v0.14.7 | 2026-11-22 | osu! map conversion, new ghost tapping names
+- Changed: The three ghost tapping modes are renamed: Strict is now ManiaClassic, Standard is now CraniaClassic (still the default) and Relaxed is now FNF. The timing and long note rules are the same, and your saved choice and old replays carry over.
+- New: osu! standard maps play in mania, like in osu!. Standard maps (circles, sliders, spinners) in your songs folder and in .osz packs are converted into mania charts. Packs that only hold standard maps are no longer thrown away on import.
+- New: Converted charts get 4 to 7 keys from the map's circle size, overall difficulty and slider count. Circles go to the lane under their x position, sliders and spinners become holds, and quick repeats in one lane are spread out. Speed changes only change slider length, not the scroll.
+- New: Settings > Gameplay > Convert osu! maps switches the conversion off.
+- Note: This is an approximation of osu!'s converter, so patterns are not the same as in osu!. Taiko and catch maps are still not converted.
+- Note: Saving a converted chart in the editor writes a new "[Mania].osu" file next to it and leaves the original map alone.
+- New: Unit tests for the converter (key count, lanes, holds, speed changes, spacing).
+
+## v0.14.6 | 2026-11-22 | Settings description card fix, UI scale
+- Fixed: In Settings, long descriptions (like Note style) no longer run over the option list and the note preview. The text picks a size that fits, the choices sit on one line under it, and the preview uses the space that is left.
+- Fixed: On the Mods screen the last mod (No Release) could end up off the right edge. Each column now simply stacks its mods.
+- Changed: The Chart Editor's left card is now "Import audio": one dashed box that says "Import audio files here". Click it to browse, or drop a song on the window. The list of songs is gone. The key count buttons stay above it.
+- New: Settings > Graphics > UI scale (60 - 100 %). Makes the menu elements (text, buttons, rows, panels) smaller when they feel too big or the text overlaps. It changes live while you drag the slider. The background and chart picture stay full size, gameplay is not affected, and the intro and outro stay full size.
+- Fixed: In Mods, the last mod (No Release) was drawn off screen. The right column now holds all 7 of its mods.
+
+## v0.14.5 | 2026-11-22 | Safer replays, logged errors, smoother play screen
+- Improved: Replay files now record which judging rules they were played with (file format 2). Old replays still open, and a toast says when they were recorded with older rules and may score a little differently.
+- Fixed: Two replays saved in the same millisecond for the same chart can no longer overwrite each other.
+- Fixed: A damaged replay (bad lane map, bad key count, or events for a lane the chart does not have) is refused or skipped instead of causing an error.
+- Fixed: Background pictures, hit sound samples, .osz imports and the file dialogs now write failures to the log instead of failing silently. A failed editor save is logged too.
+- Improved: The play screen creates far fewer temporary objects each frame (HUD text, colours, key names), so there is less garbage collection and steadier frame times.
+- Improved: Judging no longer copies the judgement list on every key press.
+- New: Replay playback rate. While watching a replay, F5 slows it down and F6 speeds it up (0.25x up to 7x). The rate is kept when you restart with R. The music is silent at any rate except 1x, because it cannot change speed; it comes back in the right place at 1x.
+- Changed: The scroll speed limit is now 7.0x (it was 4.0x), in Settings and with F3 / F4.
+- New: Unit tests for the replay playback rate (Conductor).
+- New: Unit tests for the replay file format (round trip, old files, damaged files).
+
+## v0.14.4 | 2026-11-22 | DJ scratch combo break, new ghost tapping
+- Changed: The combo break sound is now a DJ scratch. It is always the built-in sound, so a chart's own combobreak.wav is no longer used.
+- Changed: Ghost tapping is now one setting with Strict, Standard and Relaxed. It replaces the old Ghost tapping switch and the Timing windows setting (your old timing choice is kept).
+- Changed: Pressing an empty lane is never a MISS any more, in every mode. It no longer breaks combo, costs HP or plays the miss sound.
+- Changed: Ghost tapping mode also sets how strict long notes are. Strict needs a precise hold and release like before; Standard forgives releases about 1.6x as far from the end and Relaxed about 2.5x.
+- Note: Replays are judged by the new rules, so an old replay of a long note chart can score slightly different, and a run recorded with the old strict ghost tapping off no longer has its empty-lane misses.
+
+## v0.14.3 | 2026-11-22 | Chart editor redesign, unit tests, Gradle wrapper
+- New: Chart editor redesign in the style of Rhythm Plus. Dark navy lanes with glowing cyan edges, cyan beat lines, thin pill-shaped notes and a cyan judgement line. A song card with 4K, note count and length on the left, a Note Inspector on the right, and a footer with play, time, a seek bar, snap and zoom.
+- New: Edit tools in the editor header. Note (click for a tap, drag for a hold, as before), Select (click and drag select only, never places notes) and Hold (drag to make holds).
+- New: Undo and Redo buttons in the editor header (they grey out when there is nothing to undo or redo).
+- New: Note Inspector shows the selected note's lane, type and time, the total notes, notes per lane and the chart end. Buttons for Mirror, Delete, Whistle, Finish, Clap and Select all.
+- New: Note overview strip on the far right of the editor. It shows every note, the visible window and the playhead. Click or drag it to jump around the song.
+- Improved: Left panel has collapsible Options (snap, zoom, hit sounds, waveform) and rows that open Timing & SV and Song Setup. Snap and zoom also sit in the footer.
+- Changed: The BPM and Offset boxes left the editor's side panel. Edit the first point in the Timing & SV window to change the song's BPM and offset.
+- Changed: Editor notes are thinner and the hit sound dots sit above the note so they stay visible. The footer beat counter is gone and the shortcut list is shorter.
+- New: Unit tests for hit windows, scoring, accuracy, HP and scroll velocity (gradlew test).
+- Fixed: The Gradle wrapper was missing from the project, so gradlew could not run. Added gradle/wrapper (Gradle 8.10.2) and a .gitignore.
+- Note: The Timing and Song Setup windows keep the old pink look for now.
+
+## v0.14.2 | 2026-11-22 | Lazer song select, editor timing window, settings polish
+- New: Song select redesigned like osu!lazer: song info card with stat bars, Details and Records tabs, fanned records with grade tails, a big search box with a match count, song cards with their pictures, estimated star ratings and slanted bottom buttons. Click a record to watch its replay (a small triangle marks the ones that have one). Tab switches Details / Records.
+- New: Right click a song for Play, Edit in editor and Delete local scores (this also deletes their replays).
+- New: Editor Timing window (header button). Add BPM and SV points at the playhead, change their time and value, delete them. Red and green lines and labels show on the timeline and the song bar.
+- Improved: The editor grid now follows every BPM point, not just the first. Snapping, stepping and measure numbers use the section at the playhead.
+- Improved: Settings polish. Rounded rows and chips, animated switches, round slider handles, tab icons with a sliding highlight, and a description card that also shows the current value.
+- Note: Star ratings are an estimate from notes per second, not an official difficulty calculation.
+- Note: SV edited in the editor behaves like in play: a red BPM line resets the speed to 1.0x.
+
+## v0.14.1 | 2026-11-21 | Cleaner song list in the editor
+- Fixed: The Chart Editor's new-chart song list no longer fills up with the hitsound .wav files of imported .osz packs. Song folders that have charts only list the charts' own songs.
+
+## v0.14.0 | 2026-11-21 | Scroll velocity and a smoother import
+- New: Scroll velocity (SV). Charts with green timing lines change their scroll speed: notes speed up and slow down while the targets stay put. A red BPM line resets to 1.0x and the speed stays between 0.1x and 10x. Judging and scores are not affected.
+- New: Settings > Gameplay > Scroll velocity switches SV off for a constant speed.
+- New: Test chart "4K SV Test" in the Test Beat folder.
+- Improved: Importing .osz files now runs in the background, so a big pack no longer freezes the window. Dropped files show "Importing..." and the song list refreshes when they are done.
+- Improved: .osz files left in songs/ are imported after the game opens instead of before the first screen.
+- Changed: makeDist now writes OsuMania.bat and OsuMania.sh itself (no dist-extras folder). The game is built for Java 17.
+- Removed: Unused assets/sounds folder (duplicate hitsounds and old intro/outro clips). Hitsounds come from assets/samples.
+
+## v0.13.0 | 2026-11-21 | Replays and more mods
+- New: Replays. Every run that makes your top 10 for a chart saves its key presses. Click a score in Song Select > Local Ranking (the ones with a small play triangle) to watch it, or press Watch replay on the Results screen to see the run you just played, even a failed one. R restarts the replay, Esc pauses it, F3 / F4 still change the scroll speed.
+- Note: A replay plays back your key presses through the same judging, so you get the same score. It uses the mods, lane order (also Random), timing windows, ghost tapping and audio offset the run was played with, whatever your settings are now. Replays are small files in the replays folder next to the game; a score that falls off the top 10 deletes its replay. Auto runs have no replay.
+- New: Hard Rock. Tighter hit windows and faster HP drain (OD and HP x1.4, up to 10). Score x1.06. Cannot be used with Easy.
+- New: Flashlight. Notes are only visible in a small band above the hit line. Score x1.12.
+- New: Hold Off. Hold notes become single taps. Score x0.9.
+- New: No Release. Letting go of a hold is never judged, so holds count one judgement instead of two. Score x0.9.
+- Changed: No Fail moved from Settings > Gameplay to the Mods screen. Like every mod it now lasts until the game closes instead of being saved.
+- Changed: The Mods screen has two columns now. Active mods show as short codes like HR, FL, HO, NR.
+- Improved: Replays and mods use one snapshot of the mods per run, so changing a mod can never affect a run that is already going.
+- New: Window icon. The game window and taskbar now show the Crania logo (pink disc with a C), in six sizes in assets/icons.
+- Note: Half Time and Double Time are still not in (the audio library cannot change playback speed).
+
+## v0.12.0 | 2026-11-21 | osu!mania look and new settings
+- New: Gameplay look like osu!mania. Round lavender notes with a thin rim, hollow target rings at the bottom that fill grey when you press, a plain black stage with only its two edges, no hit line or key pads, and the song and difficulty at the top.
+- New: Lavender note color (one color for every lane). Circle notes and Lavender are now the default; your old note choice is replaced once and can be changed back in Settings, Interface.
+- New: Settings redesigned like a console options menu: tabs along the top, dark rows grouped under section titles, the selected row in orange, a description panel on the right and a live note preview.
+- New: Settings keyboard control: Up / Down select, Left / Right change, Enter changes, R resets the option to its default, Q / E switch tab. Right click goes back one step.
+- Improved: Circle hold notes are wide with a rounded end, like osu!mania.
+
+## v0.11.0 | 2026-11-21 | Note styles
+- New: Note style setting (Interface tab): Bar, Circle or Arrow notes. Circle and Arrow also draw a target at the hit line that lights up when you press the key.
+- New: Note colors: Alternate (white and blue), osu! (mirrored white and blue with a yellow middle lane) or one color per lane.
+- New: Note size, 60 to 130 %.
+- Improved: Hold notes have a rounded end and follow the chosen style. One shared drawing path now covers notes, held notes and missed-note ghosts.
+
+## v0.10.2 | 2026-11-21 | Cleanup and fixes
+- Fixed: The window title now says Crania.
+- Fixed: Importing a .osz whose charts sit inside one wrapper folder now works (the folder is flattened).
+- Fixed: A different pack that only shares a folder name with an older import is no longer skipped as "already imported".
+- Fixed: Voice lines in .ogg or .mp3 now get their real length, so the outro no longer cuts them off.
+- Improved: Scores are saved through a temp file, so a crash can no longer corrupt scores.tsv.
+- Improved: Less garbage while playing (combo text and key flashes reuse their colors).
+- Removed: Old unused importer class.
+
+## v0.10.1 | 2026-11-21 | Crania name fix
+- Fixed: The intro and outro now say Crania instead of OsuMania, on screen and in the spoken welcome line (placeholder voice regenerated).
+
+## v0.10.0 | 2026-11-20 | Intro and outro are back
+- New: Intro. The screen stays black while rings close in, the logo lands with a flash and shock waves, a voice says hello and the line types out. Any key or click skips it.
+- New: Outro. Exit, Esc in the main menu and the window's close button play a goodbye, then the whole window fades away. In fullscreen the screen fades to black instead. Pressing close again or any key hurries it.
+- New: Settings > Audio has Intro and outro and Voice lines switches. With the intro off the game opens on the main menu and Exit closes it at once.
+- Note: Your own voice goes in a folder called voice next to the game (welcome.wav, goodbye.wav). The built-in lines are placeholders.
+
+## v0.9.1 | 2026-11-20 | Intro and outro removed
+- Removed: The opening and closing animations are gone for now. The game starts on the main menu and Exit closes it right away.
+- Note: assets/sounds/intro.wav, outro.wav, welcome.wav and goodbye.wav are no longer used.
+
+## v0.9.0 | 2026-11-20 | Intro and outro
+- New: Opening. The game fades up from black, the logo pops in with a thump and two heartbeats, flashes, and slides to its main menu spot. Any key or click skips ahead.
+- New: Closing. Exit (and the window's close button) plays an outro: the logo shrinks away, the screen goes dark, "Thank you for playing" fades out, then the whole window fades out and the game exits.
+- Note: Voice clips are optional. Put welcome.wav (plays during the opening) and goodbye.wav (plays during the closing) in assets/sounds and they are used automatically.
+
+## v0.8.0 | 2026-11-20 | osu!-style song select
+- Changed: Song Select now follows the osu! layout. Song info (title, mapper, length, BPM, objects, keys, OD, HP) sits top left, the local ranking and your personal best are on the left, and slanted song cards on the right curve away from the selected one. Sets are orange, the open set is pink, and the selected difficulty is white.
+- New: Round Play button on the bottom bar (click it or press Enter). Difficulty cards show a row of dots for how dense the chart is (notes per second, not an official star rating).
+- Changed: Search, sort and the key-count filter moved to the top right. The difficulty graph moved to the bottom left.
+
+## v0.7.0 | 2026-11-18 | Mods
+- New: Mods, like in osu!. Open them from Song Select (the Mods button or F1). A badge on the button shows how many are on, and the Mods screen shows the score multiplier. Mods last until you close the game. Clear all switches everything off.
+- New: Easy (hit windows and HP drain twice as forgiving, score x0.5), No Fail (same switch as in Settings, score x0.5), Hidden (notes fade out before the hit line, x1.06), Fade In (notes only show near the hit line, x1.06), Mirror (flips the lanes), Random (shuffles the lanes every play), Sudden Death (fail on the first MISS), Perfect (fail on anything below PERFECT) and Auto (the game plays the chart, nothing is saved).
+- Note: Mods that cannot be combined switch each other off (Hidden and Fade In, Mirror and Random, Sudden Death, Perfect, No Fail and Auto).
+- New: The active mods show in the bottom left while you play and next to the chart name on the Results screen. Auto runs say "(not saved)". Mods work in editor test play too, except the fail rules.
+- Changed: No Fail now halves the score, like in osu!.
+- Note: Half Time and Double Time are not in. They need the song itself to play faster or slower, which the game's audio library cannot do.
+
+## v0.6.6 | 2026-11-18 | Cleanup
+- Changed: Removed unused code that Eclipse warned about (an unused text helper, editor status fields, a leftover points counter, and two unused fields in the song list and menu music). Nothing you play changes.
+- Changed: The project now sets UTF-8 as its text encoding, which also removes the "no explicit project encoding" warning.
+
+## v0.6.5 | 2026-11-18 | Pause fix
+- Fixed: The game crashed with a compile error when you pressed Esc in a song, because the new pause method clashed with a LibGDX method of the same name. Pausing works again.
+
+## v0.6.4 | 2026-11-18 | Pause menu and better feedback
+- New: Pause menu. Esc now pauses (Resume, Retry, Quit) with the keyboard (Up/Down, Enter) or the mouse. Resuming counts down 3 seconds before the song continues, and a hold you let go of while paused is judged when it restarts. Editor test play and a failed run still leave on Esc.
+- New: F3 / F4 change the scroll speed while you play, in steps of 0.1x. A pop-up shows the new speed and it is saved when you leave.
+- New: Combo break feedback. Losing a combo of 10 or more flashes the stage red, the lost number sinks away in red, and a BAD at that point plays the miss sound too (MISS already did). The flash follows the Hit effects setting.
+- New: Press flash. Every key press kicks a bright flash up its lane and brightens the hit line, even when it did not hit a note, so you can always see what your keys are doing.
+- New: Judgement counters. A live MARVELOUS / PERFECT / GREAT / GOOD / BAD / MISS count on the right (it replaces the single MISS line). Turn it off under Settings > Interface.
+- Fixed: The "needs ffmpeg" message when a background video could not start is replaced, since ffmpeg now ships with the game.
+
+## v0.6.3 | 2026-11-18 | Easier MARVELOUS and PERFECT, better error bar
+- New: Timing windows setting in Settings > Gameplay: Strict, Standard or Relaxed. Standard (the new default) makes MARVELOUS and PERFECT a little wider (+8 ms and +12 ms), Relaxed more so (+14 ms and +24 ms), so they no longer need an exact hit. Strict is the original osu!mania timing. GREAT, GOOD and BAD are the same in every mode. Scores set in different modes sit in the same leaderboard.
+- Improved: The hit error bar now shows coloured zones for every judgement window, so you can see how wide each one is, ticks in the colour of the judgement they got, and an arrow above the bar for your average offset (left = you tend to hit early, right = late). Use it to set Audio offset.
+- Fixed: PERFECT can never be wider than GREAT, on any OD and any timing mode.
+
+## v0.6.2 | 2026-11-18 | Scrollable settings, ffmpeg included
+- Fixed: Settings did not scroll when a tab had more rows than fit. Tabs now scroll with the mouse wheel, Up/Down and Page Up/Down, or by dragging the scrollbar at the right edge of the card. Rows are clipped at the card edges, and a tab that fits shows no scrollbar.
+- Fixed: In Settings > Gameplay the Ghost tapping switch was drawn on top of No fail. It now has its own row.
+- Changed: Background videos no longer need ffmpeg installed. A copy is included with the game and unpacked the first time it is needed (it is found in the background at startup so the first video does not stall). An ffmpeg of your own in an ffmpeg folder or on the PATH is still used first.
+- Improved: Settings > Graphics no longer says that background video needs ffmpeg.
+
+## v0.6.1 | 2026-11-18 | Steadier timing and ghost tapping
+- Fixed: Timing jitter. The song clock now fills in the time between audio position updates, which some sound systems only report every 10-20 ms. Hits are judged against a smooth clock that never runs backwards, and it re-syncs on a seek or when the audio drifts. Pausing and failing still report the exact audio position.
+- New: Ghost tapping option in Settings > Gameplay. On (default, same as before): pressing a lane with no note in reach does nothing. Off: that press counts as a MISS, drains HP and breaks your combo, with the miss sound. It never applies in editor test play.
+- Fixed: Importing two different packs with the same file name no longer skips the second one as "Already imported" when its contents differ.
+- Fixed: The README said v0.5 in the interface section. It now matches this update log.
+
+## v0.6 | 2026-11-18 | Video backgrounds, HP and misses
+- New: Background videos. Charts that include a video (a Video line in the .osu file) play it behind the notes, in step with the song. It needs ffmpeg: put ffmpeg(.exe) in an ffmpeg folder next to the game, or install it so it is on your PATH. Turn it off under Settings > Graphics.
+- New: HP. A health bar beside the lanes drains on BAD and MISS (more on charts with a high HP Drain) and refills a little on good hits. At 0 HP the run fails and shows a FAILED screen. Failed runs are not saved to the leaderboard and grade F.
+- New: No fail option in Settings > Gameplay. HP never ends a chart test-played from the editor.
+- New: Miss counter under the accuracy in the top right corner, and a sound when you miss (a chart's own combobreak.wav is used if it has one). It follows the hitsounds setting.
+- Improved: Editing and saving a chart in the editor now keeps its video line.
+- Changed: The miss sound is now a screech.
+- Fixed: Importing. A pack with no osu!mania charts is no longer kept as an empty entry (you get a notice instead), and an import that fails half way no longer leaves a broken folder that later shows as "Already imported". Packs that unpack to more than 2 GB are refused.
+
+## v0.5 | 2026-11-15 | Interface revamp
+- New: The whole interface has a new look: a deeper colour scheme, a gradient header line, a footer bar with the Back button, glass cards with soft shadows and small icons.
+- New: Main menu. Each entry has an icon and a short description, and the music has its own Now playing card with a Next button.
+- New: Settings. A side menu with icons, and every setting has a short explanation under its name. Switches and sliders are smaller and tidier.
+- Improved: Chart editor layout. The side panels no longer touch the screen edges. Timing, grid and playback settings are in labelled sections, and the shortcut list has two clean columns. A footer shows the beat, snap, zoom, note count and time, with a Play and Pause button.
+- Improved: Editor messages (saved, note in the way and so on) now appear as pop-up notices at the top instead of small text at the bottom.
+- Fixed: The Song Setup dialog in the editor had overlapping labels and text that ran off the bottom. It is rebuilt with two aligned columns.
+- Improved: Chart Editor menu with two cards, key count buttons, difficulty colours and your charts' note counts and length.
+- Improved: Results screen with three cards: grade and accuracy, score with a bar for each judgement, and your best scores for the chart.
+
+## v0.4 | 2026-11-13 | Music, interface and accuracy
+- New: Menu music. A random song from your library plays in the menus (the built-in theme plays when you have no songs). Tracks crossfade, and the logo and the ring around it move with the beat.
+- New: Song previews. Picking a chart in song select plays it from about a third of the way in.
+- New: Interface tab in Settings: show or hide the combo, change its size, opacity and position (center, top, bottom, left, right), turn the pop animation off, and hide the judgement text, score and accuracy, or progress bar.
+- New: Update Log button in the main menu (this screen). It shows NEW until you have read the latest version.
+- Improved: Chart backgrounds in gameplay. The game now finds the picture even when its name uses different upper or lower case, backslashes or a sub folder. Test Beat ships with a sample background.
+- Fixed: In gameplay the lane area drew solid black whenever a chart had a background, so the picture was hidden behind it. The lanes are see-through again, and lane glows and other translucent effects work.
+- Fixed: Accuracy now follows osu!mania. MARVELOUS and PERFECT both count 300, so a clean run is 100% and SS instead of 93.75%.
+- Fixed: A missed hold note now counts two misses (head and tail), the same as a hold you hit counts two hits.
+
+## v0.3 | 2026-11-12 | Chart list and sharper text
+- New: Chart list rebuilt. Songs are grouped into sets with their difficulties underneath. Search by typing, sort by title, artist, BPM, length or recent, filter by key count, drag the scrollbar, press Random, and see a density graph and your best scores.
+- New: Leaderboard. Your scores are saved per chart. The results screen shows NEW BEST or your rank.
+- Fixed: Blurry text in fullscreen and big windows. Fonts are now built at the real screen resolution.
+- Fixed: Translucent bars and panels drew as solid on screens that show a background picture.
+- Improved: Buttons have soft shadows, panels look like glass, and the top and bottom bars are new. Rounded corners are smoother.
+
+## v0.2 | 2026-11-11 | Animations, hitsounds and imports
+- New: Screen fades, toast notifications, hit effects, combo pop and counting numbers on the results screen.
+- New: Chart backgrounds with Show background and Background dim settings.
+- New: Hitsounds from .osu files: sample sets, whistle, finish and clap additions, custom samples and volume.
+- New: Import .osz map packs by dragging them onto the window, with the Import button, or by dropping them into the songs folder.
+- New: Editor tools: select, copy, paste and mirror notes, and a Setup screen for title, artist, difficulty name, OD, HP and background.
+
+## v0.1 | 2026-11-10 | First playable
+- New: Gameplay with tap and hold notes, judgements, scoring and a results screen.
+- New: Main menu, song select and settings with scroll speed, audio offset, volume and rebindable keys for 4K to 7K.
+- New: Chart editor with waveform, beat snap, hold notes, undo and redo, test play and .osu export.
+- New: Loads osu!mania .osu charts. Includes the Test Beat sample chart.
